@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2b6b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>日檢單字文法背誦書</title>
+<meta name="claude:search" content="JLPT N5 到 N1 的單字與文法背誦書，附學習儀表板。每天依計畫背新單字、新文法並複習到期卡片，以間隔重複記憶卡練習，儀表板顯示今日目標、連續天數、各級掌握度與考試倒數。類似單字卡 App 與文法參考書的結合。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7fb,#0f1424);--card:light-dark(#ffffff,#18203a);--ink:light-dark(#141a2e,#eef1fa);--mute:light-dark(#5a6382,#a3acc8);
+--line:light-dark(#dfe3ee,#2a3456);--ai:#1d2b6b;--ai2:light-dark(#2f43a8,#8fa2ff);--shu:#e2462e;--shu2:light-dark(#c73a24,#ff7a63);
+--ok:light-dark(#1f8a5b,#4fd197);--soft:light-dark(#eef1fb,#212a4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.jp{font-family:"Zen Kaku Gothic New","Noto Sans TC",sans-serif}
+header{background:var(--ai);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 0}
+.rem{display:grid;gap:12px;margin-top:8px}.rem .tr{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.rem input[type=time]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}.rem label{display:flex;gap:8px;align-items:center}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font:900 clamp(26px,4.4vw,42px)/1.05 "Zen Kaku Gothic New",sans-serif;margin:0}
+h1 small{display:block;font:500 15px/1.4 "Noto Sans TC",sans-serif;opacity:.8;margin-top:6px}
+.count{text-align:end}.count b{font:900 40px/1 "Zen Kaku Gothic New";color:#ffb4a6}.count span{display:block;font-size:14px;opacity:.85}
+nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:700;white-space:nowrap;opacity:.8;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+main{padding:24px 0 60px}
+section{display:none}section.on{display:block}
+h2{font:700 24px/1.2 "Zen Kaku Gothic New","Noto Sans TC";margin:0 0 14px}
+h3{font-size:17px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media(max-width:860px){.g2{grid-template-columns:minmax(0,1fr)}}
+.goal{display:grid;gap:14px;margin:6px 0 18px}
+.row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5.5em;gap:12px;align-items:center}
+.row .n{text-align:end;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:14px;background:var(--soft);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ai2);border-radius:8px;transition:width .4s}
+.bar i.done{background:var(--ok)}
+.bar.thin{height:8px}
+.big{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.pct{font:900 64px/1 "Zen Kaku Gothic New";color:var(--ai2)}
+.pct.done{color:var(--ok)}
+.status{font-size:18px;font-weight:700}
+.btn{appearance:none;border:0;border-radius:12px;padding:12px 22px;min-height:44px;font-family:inherit;font-weight:700;font-size:16px;line-height:1.2;cursor:pointer;background:var(--shu);color:#fff}
+.btn:hover{filter:brightness(1.08)}.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ai2);outline-offset:2px}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{background:var(--soft);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:900 30px/1.1 "Zen Kaku Gothic New"}
+.stat span{font-size:14px;color:var(--mute)}
+.lv{display:grid;grid-template-columns:3em minmax(0,1fr);gap:4px 12px;align-items:center;margin-bottom:14px}
+.lv b{font:900 20px "Zen Kaku Gothic New";grid-row:span 2}
+.lv small{color:var(--mute);font-size:13px}
+.heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:240px}
+.heat i{aspect-ratio:1;border-radius:5px;background:var(--soft)}
+.heat i.p{background:light-dark(#b9c4f0,#34448a)}.heat i.f{background:var(--ok)}.heat i.t{outline:2px solid var(--shu)}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:4px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 18px;min-height:44px;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.tabs button.on{background:var(--ai);border-color:var(--ai);color:#fff}
+input,select{font-family:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input{flex:1 1 220px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:500;background:var(--soft)}
+td.w{font:700 20px/1.3 "Zen Kaku Gothic New"}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.tag.l{background:light-dark(#dde4ff,#2d3b7a);color:var(--ai2)}.tag.m{background:light-dark(#d5f2e4,#1d4a37);color:var(--ok)}
+.say{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-width:44px;min-height:44px;cursor:pointer;font-size:15px}
+.gl{display:grid;gap:12px}
+.gi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.gi h4{margin:0 0 4px;font:700 21px/1.3 "Zen Kaku Gothic New";display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.gi .m{color:var(--shu2);font-weight:700}
+.gi .c{font-size:14px;color:var(--mute);margin:4px 0 8px}
+.gi .ex{border-inline-start:3px solid var(--ai2);padding-inline-start:12px}
+.gi .ex .jp{font-size:18px}.gi .ex div:last-child{color:var(--mute);font-size:15px}
+.flash{max-width:720px;margin:0 auto}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:20px;min-height:340px;padding:28px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.fc .kind{font-size:14px;color:var(--mute)}
+.fc .front{font:900 clamp(40px,9vw,68px)/1.15 "Zen Kaku Gothic New";word-break:keep-all;overflow-wrap:anywhere}
+.fc .front.g{font-size:clamp(28px,6vw,44px)}
+.fc .rd{font:500 24px "Zen Kaku Gothic New";color:var(--ai2)}
+.fc .mn{font-size:22px;font-weight:700}
+.fc .c{font-size:15px;color:var(--mute)}
+.fc .ex{margin-top:6px;text-align:start;border-inline-start:3px solid var(--shu);padding-inline-start:12px}
+.fc .ex .jp{font-size:19px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.acts .btn{width:100%}
+.b1{background:#8a3a3a}.b2{background:#a8792a}.b3{background:var(--ok);color:#fff}
+.qbar{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--mute);margin-bottom:10px;flex-wrap:wrap}
+.form{display:grid;gap:16px;max-width:640px}
+.form label{display:grid;gap:6px;font-weight:700}
+.form label span{font-weight:400;font-size:14px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+.banner{background:light-dark(#fff1ee,#3a1f1a);border:1px solid light-dark(#f6c3b8,#6b3328);border-radius:12px;padding:12px 16px;margin-bottom:16px;display:none}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+@media(max-width:600px){table{font-size:14px}td.w{font-size:18px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat b{font-size:24px}.row{grid-template-columns:4.6em minmax(0,1fr) 4.8em;gap:8px}.pct{font-size:52px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top">
+  <h1>日檢單字・文法背誦書<small>N5～N1 核心單字與文法 · 間隔重複複習 · 每日目標</small></h1>
+  <div class="count"><b id="cd">—</b><span id="cdl">距離考試</span></div>
+ </div>
+ <nav id="nav">
+  <a href="#dashboard" data-v="dashboard">儀表板</a>
+  <a href="#today" data-v="today">今日任務</a>
+  <a href="#words" data-v="words">單字書</a>
+  <a href="#grammar" data-v="grammar">文法書</a>
+  <a href="#plan" data-v="plan">學習計畫</a>
+ </nav>
+</div></header>
+<main class="wrap">
+ <div class="banner" id="banner"></div>
+
+ <section id="v-dashboard">
+  <div class="grid g2">
+   <div class="card">
+    <h2 id="dtitle">今日目標</h2>
+    <div class="big"><div class="pct" id="dpct">0%</div><div><div class="status" id="dstatus">載入中…</div><div class="note" id="ddate"></div></div></div>
+    <div class="goal" id="dgoal"></div>
+    <button class="btn" id="go">開始今日任務</button>
+   </div>
+   <div class="card">
+    <h3>學習概況</h3>
+    <div class="stats">
+     <div class="stat"><b id="sStreak">0</b><span>連續達標天數</span></div>
+     <div class="stat"><b id="sWords">0</b><span>已學單字</span></div>
+     <div class="stat"><b id="sGram">0</b><span>已學文法</span></div>
+    </div>
+    <h3 style="margin-top:18px">近 8 週達標紀錄</h3>
+    <div class="heat" id="heat"></div>
+    <div class="legend"><span><i style="background:var(--ok)"></i>達標</span><span><i style="background:light-dark(#b9c4f0,#34448a)"></i>有學習</span><span><i style="background:var(--soft)"></i>未學習</span></div>
+   </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+   <h3>各級掌握度</h3>
+   <p class="note" style="margin-top:0">深色＝已學過，綠色＝已熟記（連續答對、複習間隔達 15 天以上）。</p>
+   <div class="grid g2" id="levels"></div>
+  </div>
+ </section>
+
+ <section id="v-today">
+  <div class="flash">
+   <div class="qbar"><span id="qinfo"></span><span id="qleft"></span></div>
+   <div class="fc" id="fc"></div>
+   <div class="acts" id="acts"></div>
+  </div>
+ </section>
+
+ <section id="v-words">
+  <h2>單字書</h2>
+  <div class="tabs" id="wtabs"></div>
+  <div class="tools"><input id="wq" type="search" placeholder="搜尋漢字、假名或中文" aria-label="搜尋單字"><select id="wf" aria-label="篩選"><option value="">全部</option><option value="new">未學</option><option value="l">學習中</option><option value="m">已熟記</option></select></div>
+  <p class="note" id="wcount"></p>
+  <table class="stack" id="wordlist"><thead><tr><th>單字</th><th>讀音</th><th>中文</th><th>狀態</th></tr></thead><tbody id="wbody"></tbody></table>
+ </section>
+
+ <section id="v-grammar">
+  <h2>文法書</h2>
+  <div class="tabs" id="gtabs"></div>
+  <div class="tools"><input id="gq" type="search" placeholder="搜尋文型或中文意思" aria-label="搜尋文法"></div>
+  <p class="note" id="gcount"></p>
+  <div class="gl" id="glist"></div>
+ </section>
+
+ <section id="v-plan">
+  <h2>學習計畫</h2>
+  <div class="grid g2">
+   <form class="card form" id="pform">
+    <label>目前要背的級數<span>新卡片從這一級開始出，這級背完會自動接下一級。</span>
+     <select id="pLevel"><option>N5</option><option>N4</option><option>N3</option><option>N2</option><option>N1</option></select></label>
+    <label>考試日期<span>日檢每年 7 月與 12 月的第一個星期日舉行。</span>
+     <input id="pExam" type="date"></label>
+    <label>每天新單字數<input id="pW" type="number" min="0" max="200" inputmode="numeric"></label>
+    <label>每天新文法數<input id="pG" type="number" min="0" max="30" inputmode="numeric"></label>
+    <div class="tools"><button class="btn ghost" type="button" id="auto">依考試日自動計算</button><span class="note" id="autonote"></span></div>
+    <p class="note" id="psave">變更會自動儲存。</p>
+   </form>
+   <div class="card">
+    <h3>每天怎麼學</h3>
+    <p>每天的目標有三項：新單字、新文法，以及所有到期的複習卡。到期複習一定要先做完，記憶才會穩。</p>
+    <p>翻卡後依記憶程度按「忘了／模糊／記得」。記得的卡片下次會在 1、2、4、7、15、30 天後再出現；忘了的會在當天再出一次，明天再複習。</p>
+    <h3 style="margin-top:16px">每日提醒</h3>
+    <div class="rem" id="rem">
+     <label><input type="checkbox" id="rOn"> 開啟手機通知</label>
+     <div class="tr"><span>早上</span><input type="time" id="rAm"><span>晚上</span><input type="time" id="rPm"></div>
+     <p class="note" id="rNote"></p>
+     <div class="tr"><button class="btn ghost" type="button" id="rExact" hidden>允許準時提醒</button><button class="btn ghost" type="button" id="rTest" hidden>傳一則測試通知</button></div>
+    </div>
+    <h3 style="margin-top:16px">收錄內容</h3>
+    <div id="inv"></div>
+    <p class="note">這是依官方出題範圍整理的高頻核心選輯，不是完整詞庫；搭配五冊攻略書一起使用。</p>
+   </div>
+  </div>
+ </section>
+</main>
+
+<script>
+{
+const LV=['N5','N4','N3','N2','N1'], IV=[0,1,2,4,7,15,30], MAST=5;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dayNo=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const today=()=>new Date();
+const TODAY=()=>ymd(today()), TN=()=>dayNo(today());
+const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+
+let DATA=null, db=null, tts=null;
+let S={level:'N5',exam:'2027-07-04',nw:15,ng:2};
+let SRS={}; LV.forEach(l=>SRS[l]={w:{},g:{}});
+let DAYS={};
+let ready=false;
+
+/* ---------- storage ---------- */
+const LS='jlpt-vb-';
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(LS+k))}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}};
+const timers={}, busy={}, pend={};
+function save(path,getter){
+ lsSet(path,getter());
+ if(!db||!ready)return;
+ clearTimeout(timers[path]);
+ timers[path]=setTimeout(()=>flush(path,getter),700);
+}
+async function flush(path,getter){
+ if(busy[path]){pend[path]=getter;return}
+ busy[path]=true;
+ try{await db.doc(path).set(JSON.parse(JSON.stringify(getter())))}catch(e){showBan('進度暫時無法存到雲端，已先存在這台裝置。')}
+ busy[path]=false;
+ if(pend[path]){const g=pend[path];pend[path]=null;flush(path,g)}
+}
+const saveS=()=>{save('settings/main',()=>S);if(typeof queueReminders==='function')queueReminders()};
+const saveSRS=l=>save('srs/'+l,()=>SRS[l]);
+const saveDay=d=>{save('days/'+d,()=>DAYS[d]);if(typeof queueReminders==='function')queueReminders()};
+function showBan(t){const b=$('banner');b.textContent=t;b.style.display='block'}
+
+/* ---------- helpers ---------- */
+const wid=w=>w[0]+'|'+w[1];
+const gid=g=>g[0];
+function st(l,kind,id){return SRS[l][kind][id]}
+function items(kind){const out=[];LV.forEach(l=>(kind==='w'?DATA.words[l]:DATA.grammar[l]).forEach(x=>out.push({l,kind,id:kind==='w'?wid(x):gid(x),x})));return out}
+function dueList(){const t=TN(),o=[];for(const k of ['w','g'])for(const it of items(k)){const s=st(it.l,k,it.id);if(s&&s[1]<=t)o.push(it)}return o}
+function newList(kind,n){
+ const o=[];const start=LV.indexOf(S.level);
+ for(let i=start;i<LV.length&&o.length<n;i++){const l=LV[i];const arr=kind==='w'?DATA.words[l]:DATA.grammar[l];
+  for(const x of arr){const id=kind==='w'?wid(x):gid(x);if(!st(l,kind,id)){o.push({l,kind,id,x});if(o.length>=n)break}}}
+ return o;
+}
+function dayRec(){
+ const d=TODAY();
+ if(!DAYS[d]){DAYS[d]={nw:0,ng:0,rv:0,gw:S.nw,gg:S.ng,due:dueList().length,done:false};saveDay(d)}
+ return DAYS[d];
+}
+function goalOf(r){return{w:Math.min(r.nw/Math.max(r.gw,1),1),g:Math.min(r.ng/Math.max(r.gg,1),1),r:r.due?Math.min(r.rv/r.due,1):1}}
+function pctOf(r){const tot=r.gw+r.gg+r.due;if(!tot)return 100;return Math.round(100*(Math.min(r.nw,r.gw)+Math.min(r.ng,r.gg)+Math.min(r.rv,r.due))/tot)}
+function isDone(r){return r&&r.nw>=r.gw&&r.ng>=r.gg&&r.rv>=r.due}
+function streak(){let n=0;const d=today();if(!isDone(DAYS[ymd(d)]))d.setDate(d.getDate()-1);while(isDone(DAYS[ymd(d)])){n++;d.setDate(d.getDate()-1)}return n}
+
+/* ---------- routing ---------- */
+const VIEWS=['dashboard','today','words','grammar','plan'];
+function route(){
+ let v=location.hash.slice(1);if(!VIEWS.includes(v))v='dashboard';
+ VIEWS.forEach(x=>{$('v-'+x).classList.toggle('on',x===v)});
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ if(!DATA)return;
+ if(v==='dashboard')renderDash();
+ if(v==='today')startSession();
+ if(v==='words')renderWords();
+ if(v==='grammar')renderGram();
+ if(v==='plan')renderPlan();
+}
+addEventListener('hashchange',route);
+
+/* ---------- header ---------- */
+function renderCount(){
+ const days=dayNo(parseD(S.exam))-TN();
+ $('cd').textContent=days>=0?days+' 天':'已結束';
+ $('cdl').textContent='距離 '+S.exam.replace(/-/g,'/')+' 日檢';
+}
+
+/* ---------- dashboard ---------- */
+function renderDash(){
+ renderCount();
+ const r=dayRec(),p=pctOf(r),done=isDone(r);
+ $('dpct').textContent=p+'%';$('dpct').classList.toggle('done',done);
+ $('dstatus').textContent=done?'今天的目標完成了，辛苦了！':'今天還差 '+[r.gw>r.nw?(r.gw-r.nw)+' 個新單字':'',r.gg>r.ng?(r.gg-r.ng)+' 條新文法':'',r.due>r.rv?(r.due-r.rv)+' 張複習':''].filter(Boolean).join('、');
+ const d=today();$('ddate').textContent=(d.getMonth()+1)+' 月 '+d.getDate()+' 日 · 目前級數 '+S.level;
+ const g=goalOf(r);
+ const rows=[['新單字',r.nw,r.gw,g.w],['新文法',r.ng,r.gg,g.g],['到期複習',r.rv,r.due,g.r]];
+ $('dgoal').innerHTML=rows.map(([a,n,t,f])=>`<div class="row"><b>${a}</b><div class="bar"><i class="${f>=1?'done':''}" style="width:${f*100}%"></i></div><span class="n">${Math.min(n,t)} / ${t}</span></div>`).join('');
+ $('go').textContent=done?'加碼練習':'開始今日任務';
+ $('sStreak').textContent=streak();
+ let lw=0,lg=0;LV.forEach(l=>{lw+=Object.keys(SRS[l].w).length;lg+=Object.keys(SRS[l].g).length});
+ $('sWords').textContent=lw;$('sGram').textContent=lg;
+ // heat: 8 weeks ending this week (Mon start)
+ const end=today();const dow=(end.getDay()+6)%7;const start=new Date(end);start.setDate(end.getDate()-dow-49);
+ let h='';for(let i=0;i<56;i++){const x=new Date(start);x.setDate(start.getDate()+i);const k=ymd(x),rec=DAYS[k];
+  const c=isDone(rec)?'f':(rec&&(rec.nw+rec.ng+rec.rv)>0?'p':'');h+=`<i class="${c}${k===TODAY()?' t':''}" title="${k}${rec?' · '+pctOf(rec)+'%':''}"></i>`}
+ $('heat').innerHTML=h;
+ $('levels').innerHTML=LV.map(l=>{
+  const cnt=(k)=>{const arr=k==='w'?DATA.words[l]:DATA.grammar[l];let a=0,m=0;arr.forEach(x=>{const s=st(l,k,k==='w'?wid(x):gid(x));if(s){a++;if(s[0]>=MAST)m++}});return[a,m,arr.length]};
+  const [wa,wm,wt]=cnt('w'),[ga,gm,gt]=cnt('g');
+  const bar=(a,m,t)=>`<div class="bar thin" style="position:relative"><i style="width:${a/t*100}%"></i><i class="done" style="width:${m/t*100}%;position:absolute;top:0;left:0"></i></div>`;
+  return `<div class="lv"><b>${l}</b><div>${bar(wa,wm,wt)}<small>單字 已學 ${wa}／${wt}，熟記 ${wm}</small></div><div>${bar(ga,gm,gt)}<small>文法 已學 ${ga}／${gt}，熟記 ${gm}</small></div></div>`}).join('');
+}
+$('go').addEventListener('click',()=>{location.hash='today'});
+
+/* ---------- session ---------- */
+let Q=[],cur=null,shown=false,extra=false;
+function startSession(){
+ const r=dayRec();
+ const due=dueList();
+ const nw=newList('w',Math.max(r.gw-r.nw,0)),ng=newList('g',Math.max(r.gg-r.ng,0));
+ Q=[...due.map(x=>({...x,rv:1})),...nw,...ng];
+ extra=false;
+ if(!Q.length&&isDone(r)){Q=[...newList('w',10),...newList('g',2)];extra=true}
+ next();
+}
+function next(){
+ shown=false;cur=Q.shift()||null;
+ const r=dayRec();
+ $('qinfo').textContent=extra?'加碼練習':'今日進度 '+pctOf(r)+'%';
+ $('qleft').textContent=cur?'剩 '+(Q.length+1)+' 張':'';
+ if(!cur){
+  $('fc').innerHTML=`<div class="front" style="font-size:40px">${isDone(r)?'今天的目標完成了':'這一輪結束'}</div><p class="c">${isDone(r)?'連續達標 '+streak()+' 天。明天會有新的複習卡。':'回儀表板看看還差什麼。'}</p>`;
+  $('acts').innerHTML=`<button class="btn ghost" data-a="home">回儀表板</button><button class="btn ghost" data-a="more">再背 10 個單字</button><span></span>`;
+  return;
+ }
+ drawCard();
+}
+function drawCard(){
+ const c=cur,x=c.x,isW=c.kind==='w';
+ const tag=`<div class="kind">${c.l} · ${isW?'單字':'文法'} · ${c.rv?'複習':'新卡'}</div>`;
+ const sayBtn=tts?`<button class="say" data-say="${esc(isW?x[1]:x[3])}" aria-label="朗讀">🔊</button>`:'';
+ let h=tag;
+ if(isW){
+  h+=`<div class="front jp">${esc(x[0])}</div>`;
+  if(shown)h+=`<div class="rd jp">${esc(x[1])}</div><div class="mn">${esc(x[2])}</div>${sayBtn}`;
+ }else{
+  h+=`<div class="front g jp">${esc(x[0])}</div>`;
+  if(shown)h+=`<div class="mn">${esc(x[1])}</div><div class="c">接續：${esc(x[2])}</div><div class="ex"><div class="jp">${esc(x[3])}</div><div class="c">${esc(x[4])}</div></div>${sayBtn}`;
+ }
+ $('fc').innerHTML=h;
+ $('acts').innerHTML=shown?`<button class="btn b1" data-a="1">忘了</button><button class="btn b2" data-a="2">模糊</button><button class="btn b3" data-a="3">記得</button>`:`<span></span><button class="btn" data-a="show">翻牌（空白鍵）</button><span></span>`;
+}
+function grade(a){
+ const c=cur,t=TN(),bank=SRS[c.l][c.kind];
+ const old=bank[c.id],r=dayRec();
+ let box=old?old[0]:0;
+ if(a===1)box=1;else if(a===2)box=Math.max(box,1);else box=Math.min(box+1,IV.length-1);
+ const due=a===3?t+IV[box]:t+1;
+ bank[c.id]=[box,due,t];
+ if(!old){if(c.kind==='w')r.nw++;else r.ng++}
+ else if(c.rv&&!c.counted){r.rv++}
+ if(a===1&&!c.again)Q.push({...c,rv:1,counted:true,again:true});
+ r.done=isDone(r);
+ saveSRS(c.l);saveDay(TODAY());
+ next();
+}
+$('acts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+ if(a==='show'){shown=true;drawCard()}else if(a==='home'){location.hash='dashboard'}else if(a==='more'){Q=newList('w',10);extra=true;next()}else grade(+a)});
+$('fc').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say);else if(cur&&!shown){shown=true;drawCard()}});
+addEventListener('keydown',e=>{if(!$('v-today').classList.contains('on')||!cur||/INPUT|SELECT/.test(e.target.tagName))return;
+ if(e.key===' '&&!shown){e.preventDefault();shown=true;drawCard()}else if(shown&&['1','2','3'].includes(e.key))grade(+e.key)});
+
+/* ---------- words ---------- */
+let wl='N5',gl='N5';
+const tabs=(el,cur)=>el.innerHTML=LV.map(l=>`<button data-l="${l}" class="${l===cur?'on':''}">${l}</button>`).join('');
+function statusOf(s){return !s?'<span class="tag">未學</span>':s[0]>=MAST?'<span class="tag m">已熟記</span>':'<span class="tag l">學習中</span>'}
+function fState(s){return !s?'new':s[0]>=MAST?'m':'l'}
+function wordRows(){
+ const q=$('wq').value.trim(),f=$('wf').value;
+ return DATA.words[wl].filter(x=>{const s=st(wl,'w',wid(x));return(!q||x.join(' ').includes(q))&&(!f||fState(s)===f)});
+}
+function renderWords(){
+ tabs($('wtabs'),wl);
+ const rows=wordRows();
+ $('wcount').textContent=wl+' 共 '+DATA.words[wl].length+' 個單字，顯示 '+rows.length+' 個。'+(tts?'點讀音可聽發音。':'');
+ $('wbody').innerHTML=rows.map(x=>`<tr><td class="w jp">${esc(x[0])}</td><td class="jp">${tts?`<button class="say" data-say="${esc(x[1])}">${esc(x[1])}</button>`:esc(x[1])}</td><td>${esc(x[2])}</td><td>${statusOf(st(wl,'w',wid(x)))}</td></tr>`).join('')||`<tr><td colspan="4" class="empty">沒有符合的單字</td></tr>`;
+}
+$('wtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){wl=b.dataset.l;renderWords()}});
+$('wq').addEventListener('input',renderWords);$('wf').addEventListener('change',renderWords);
+$('wbody').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say)});
+
+/* ---------- grammar ---------- */
+function renderGram(){
+ tabs($('gtabs'),gl);
+ const q=$('gq').value.trim();
+ const rows=DATA.grammar[gl].filter(x=>!q||x.join(' ').includes(q));
+ $('gcount').textContent=gl+' 共 '+DATA.grammar[gl].length+' 條文法，顯示 '+rows.length+' 條。';
+ $('glist').innerHTML=rows.map(x=>`<div class="gi"><h4 class="jp">${esc(x[0])} ${statusOf(st(gl,'g',gid(x)))}</h4><div class="m">${esc(x[1])}</div><div class="c">接續：${esc(x[2])}</div><div class="ex"><div class="jp">${esc(x[3])} ${tts?`<button class="say" data-say="${esc(x[3])}" aria-label="朗讀例句">🔊</button>`:''}</div><div>${esc(x[4])}</div></div></div>`).join('')||'<div class="empty">沒有符合的文法</div>';
+}
+$('gtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){gl=b.dataset.l;renderGram()}});
+$('gq').addEventListener('input',renderGram);
+$('glist').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say)});
+
+/* ---------- plan ---------- */
+function renderPlan(){
+ $('pLevel').value=S.level;$('pExam').value=S.exam;$('pW').value=S.nw;$('pG').value=S.ng;
+ $('inv').innerHTML='<table><thead><tr><th>級數</th><th>單字</th><th>文法</th></tr></thead><tbody>'+LV.map(l=>`<tr><td>${l}</td><td>${DATA.words[l].length}</td><td>${DATA.grammar[l].length}</td></tr>`).join('')+'</tbody></table>';
+}
+function applyPlan(){
+ S.level=$('pLevel').value;S.exam=$('pExam').value||S.exam;
+ S.nw=Math.max(0,Math.min(200,parseInt($('pW').value)||0));S.ng=Math.max(0,Math.min(30,parseInt($('pG').value)||0));
+ const r=DAYS[TODAY()];if(r){r.gw=S.nw;r.gg=S.ng;r.done=isDone(r);saveDay(TODAY())}
+ saveS();renderCount();$('psave').textContent='已儲存。';
+}
+['pLevel','pExam','pW','pG'].forEach(i=>$(i).addEventListener('change',applyPlan));
+$('auto').addEventListener('click',()=>{
+ const days=Math.max(dayNo(parseD($('pExam').value||S.exam))-TN()-14,1);
+ const l=$('pLevel').value;let w=0,g=0;
+ DATA.words[l].forEach(x=>{if(!st(l,'w',wid(x)))w++});DATA.grammar[l].forEach(x=>{if(!st(l,'g',gid(x)))g++});
+ $('pW').value=Math.max(5,Math.ceil(w/days));$('pG').value=Math.max(1,Math.ceil(g/days));
+ $('autonote').textContent=`${l} 還有 ${w} 個單字、${g} 條文法，預留考前 2 週總複習。`;
+ applyPlan();
+});
+
+/* ---------- tts ---------- */
+async function speak(t){if(!tts)return;try{await tts.speak(t,{language:'ja'})}catch(e){}}
+
+/* ---------- export ---------- */
+addEventListener('claude:export',e=>{if(!DATA)return;e.detail.setRows('#wordlist',wordRows().map(x=>({'單字':x[0],'讀音':x[1],'中文':x[2],'狀態':({new:'未學',l:'學習中',m:'已熟記'})[fState(st(wl,'w',wid(x)))]})))});
+
+/* ---------- app shell: speech + daily reminders (Android app) ---------- */
+const CAP=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform();
+const PL=(window.Capacitor&&window.Capacitor.Plugins)||{};
+function localTts(){
+ if(PL.TextToSpeech)return{speak:t=>PL.TextToSpeech.speak({text:t,lang:'ja-JP',rate:0.9})};
+ if('speechSynthesis' in window)return{speak:t=>{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=0.9;speechSynthesis.cancel();speechSynthesis.speak(u)}};
+ return null;
+}
+let REM={on:true,am:'08:47',pm:'20:47',...(lsGet('reminders')||{})};
+const LN=PL.LocalNotifications;
+const IDS=Array.from({length:28},(_,i)=>i+1);
+function hm(s){const [h,m]=s.split(':').map(Number);return[h,m]}
+function remainText(r){return[r.gw>r.nw?(r.gw-r.nw)+' 個新單字':'',r.gg>r.ng?(r.gg-r.ng)+' 條新文法':'',r.due>r.rv?(r.due-r.rv)+' 張複習':''].filter(Boolean).join('、')}
+function dueOn(n){let c=0;for(const l of LV)for(const k of ['w','g'])for(const id in SRS[l][k]){if(SRS[l][k][id][1]<=n)c++}return c}
+let remT=0;
+function queueReminders(){clearTimeout(remT);remT=setTimeout(scheduleReminders,1500)}
+async function scheduleReminders(){
+ if(!LN||!DATA)return;
+ try{
+  const pend=await LN.getPending();
+  const mine=(pend.notifications||[]).filter(n=>IDS.includes(+n.id)).map(n=>({id:+n.id}));
+  if(mine.length)await LN.cancel({notifications:mine});
+  if(!REM.on)return;
+  let p=await LN.checkPermissions();
+  if(p.display!=='granted')p=await LN.requestPermissions();
+  if(p.display!=='granted'){$('rNote').textContent='手機沒有允許這個 App 發通知，請到系統設定開啟。';return}
+  const now=new Date(),list=[],r=dayRec(),[ah,am]=hm(REM.am),[ph,pm]=hm(REM.pm);
+  for(let i=0;i<14;i++){
+   const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
+   const n=dayNo(d), due=i===0?Math.max(r.due-r.rv,0):dueOn(n);
+   const gw=i===0?Math.max(r.gw-r.nw,0):S.nw, gg=i===0?Math.max(r.gg-r.ng,0):S.ng;
+   const days=dayNo(parseD(S.exam))-n;
+   const a=new Date(d);a.setHours(ah,am,0,0);
+   if(a>now&&!(i===0&&isDone(r)))list.push({id:i*2+1,title:'今天的背誦任務',body:`新單字 ${gw}、新文法 ${gg}、複習 ${due} 張`+(days>0?`，距離日檢還有 ${days} 天`:''),schedule:{at:a,allowWhileIdle:true},extra:{go:'today'}});
+   const b=new Date(d);b.setHours(ph,pm,0,0);
+   if(b>now){
+    if(i===0){if(!isDone(r))list.push({id:2,title:'今天還差一點',body:'還差 '+remainText(r)+'，睡前把它做完吧',schedule:{at:b,allowWhileIdle:true},extra:{go:'today'}})}
+    else list.push({id:i*2+2,title:'今天的目標完成了嗎',body:'打開看看今天還差多少',schedule:{at:b,allowWhileIdle:true},extra:{go:'today'}});
+   }
+  }
+  if(list.length)await LN.schedule({notifications:list});
+  $('rNote').textContent='已排好接下來 14 天的提醒。每次打開 App 或背完卡片都會更新晚上那則的內容。';
+ }catch(e){$('rNote').textContent='提醒設定失敗：'+(e&&e.message||e)}
+}
+async function renderRem(){
+ $('rOn').checked=REM.on;$('rAm').value=REM.am;$('rPm').value=REM.pm;
+ if(!LN){$('rOn').disabled=$('rAm').disabled=$('rPm').disabled=true;$('rNote').textContent='網頁版不能定時通知。安裝 Android App 後，會在設定的時間跳出手機通知。';return}
+ $('rTest').hidden=false;
+ try{const x=await LN.checkExactNotificationSetting();$('rExact').hidden=x.exact_alarm==='granted'}catch(e){}
+}
+function saveRem(){REM={on:$('rOn').checked,am:$('rAm').value||'08:47',pm:$('rPm').value||'20:47'};lsSet('reminders',REM);scheduleReminders()}
+['rOn','rAm','rPm'].forEach(i=>$(i).addEventListener('change',saveRem));
+$('rExact').addEventListener('click',async()=>{try{await LN.changeExactNotificationSetting()}catch(e){}});
+$('rTest').addEventListener('click',async()=>{try{let p=await LN.requestPermissions();if(p.display!=='granted')return;await LN.schedule({notifications:[{id:99,title:'測試通知',body:'提醒功能正常，'+REM.am+' 和 '+REM.pm+' 會再提醒你',schedule:{at:new Date(Date.now()+3000)}}]})}catch(e){$('rNote').textContent='測試失敗：'+(e&&e.message||e)}});
+if(LN){
+ LN.addListener('localNotificationActionPerformed',e=>{if(e.notification&&e.notification.extra&&e.notification.extra.go)location.hash=e.notification.extra.go});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&DATA){route();queueReminders()}});
+}
+if('serviceWorker' in navigator&&!CAP&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+
+/* ---------- boot ---------- */
+function loadLocal(){
+ const s=lsGet('settings/main');if(s)S={...S,...s};
+ LV.forEach(l=>{const v=lsGet('srs/'+l);if(v)SRS[l]={w:v.w||{},g:v.g||{}}});
+ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(LS+'days/'))DAYS[k.slice(LS.length+5)]=JSON.parse(localStorage.getItem(k))}}catch(e){}
+}
+async function loadDb(){
+ const to=setTimeout(()=>{if(!ready){showBan('雲端進度讀取較慢，先使用這台裝置的紀錄。');ready=false}},10000);
+ try{
+  const s=await db.doc('settings/main').get();if(s.exists)S={...S,...s.data()};
+  for(const l of LV){const v=await db.doc('srs/'+l).get();if(v.exists){const d=v.data();SRS[l]={w:{...(d.w||{})},g:{...(d.g||{})}}}}
+  const ds=await db.collection('days').get();let had=false;ds.docs.forEach(d=>{DAYS[d.id]={...d.data()};if(d.id===TODAY())had=true});if(!had)delete DAYS[TODAY()];
+  clearTimeout(to);ready=true;$('banner').style.display='none';
+  route();
+ }catch(e){clearTimeout(to);showBan('無法讀取雲端進度，先使用這台裝置的紀錄。')}
+}
+async function boot(){
+ loadLocal();
+ try{
+  const res=await fetch('data.json');if(!res.ok)throw 0;DATA=await res.json();
+ }catch(e){$('dstatus').textContent='資料載入失敗，請重新整理頁面。';return}
+ if(!window.claude?.use)tts=localTts();
+ route();renderRem();queueReminders();
+ if(window.claude?.use){
+  claude.use('db').then(d=>{db=d;if(db)loadDb();else ready=false}).catch(()=>{});
+  claude.use('tts').then(t=>{tts=t;if(!DATA||!t)return;if($('v-today').classList.contains('on')){if(cur)drawCard()}else route()}).catch(()=>{});
+ }
+}
+boot();
+}
+</script>
+</body>
+</html>

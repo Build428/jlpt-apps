@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#18181a" media="(prefers-color-scheme: dark)">
+<title>日檢參考書</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+ --bg:#f7f6f3;--surf:#ffffff;--surf2:#efede8;--line:rgba(28,26,22,.09);
+ --t1:#1c1a16;--t2:#55514a;--t3:#8a857c;--acc:#b23a2a;--acc-soft:rgba(178,58,42,.08);
+ --fs:17px;--ease:cubic-bezier(.2,.7,.2,1);
+ font-family:"Noto Sans TC","PingFang TC","Hiragino Sans","Noto Sans JP","Microsoft JhengHei",system-ui,sans-serif;
+}
+[data-theme=dark]{
+ --bg:#18181a;--surf:#202022;--surf2:#2a2a2c;--line:rgba(240,238,232,.09);
+ --t1:#ecebe7;--t2:#b3b0a8;--t3:#85827b;--acc:#e0705f;--acc-soft:rgba(224,112,95,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--t1)}
+body{line-break:strict;word-break:normal;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* top bar */
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:4px;height:52px;padding:0 8px 0 16px;max-width:760px;margin:0 auto}
+.bar h1{font-size:16px;font-weight:500;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;color:var(--t2);transition:background-color .15s var(--ease)}
+.ib:active{background:var(--surf2)}
+.lv{display:flex;gap:4px;padding:0 16px 8px;max-width:760px;margin:0 auto}
+.lv button{flex:1;height:36px;border-radius:8px;font-size:15px;font-weight:500;color:var(--t3);font-variant-numeric:tabular-nums;position:relative;transition:color .15s var(--ease),background-color .15s var(--ease)}
+.lv button[aria-pressed=true]{color:var(--t1);background:var(--surf)}
+.lv button[aria-pressed=true]::after{content:"";position:absolute;left:30%;right:30%;bottom:5px;height:2px;border-radius:2px;background:var(--acc)}
+.prog{height:2px;background:transparent}
+.prog i{display:block;height:2px;width:0;background:var(--acc);transition:width .1s linear}
+
+/* article */
+main{max-width:760px;margin:0 auto;padding:8px 20px calc(80px + env(safe-area-inset-bottom))}
+.cover{padding:28px 0 20px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.cover .lvbig{font-size:56px;font-weight:500;line-height:1;color:var(--acc);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.cover h2{font-size:20px;font-weight:500;margin:12px 0 4px}
+.cover p{margin:0;color:var(--t3);font-size:14px}
+.cover .resume{margin-top:16px;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;background:var(--t1);color:var(--bg);font-size:15px}
+article{font-size:var(--fs);line-height:1.8}
+article h2{font-size:1.3em;font-weight:500;line-height:1.4;margin:48px 0 12px;padding-top:16px;border-top:1px solid var(--line);scroll-margin-top:120px}
+article h3{font-size:1.08em;font-weight:500;margin:32px 0 8px;scroll-margin-top:120px;color:var(--t1)}
+article h3::before{content:"";display:inline-block;width:4px;height:.9em;background:var(--acc);border-radius:2px;margin-right:10px;vertical-align:-1px}
+article>h2:first-child{margin-top:16px;border-top:0;padding-top:0}
+article h4{font-size:1em;font-weight:500;margin:24px 0 8px}
+article p{margin:0 0 12px;color:var(--t1)}
+article ul,article ol{margin:0 0 16px;padding-left:1.4em}
+article li{margin:4px 0}
+article li::marker{color:var(--t3)}
+article strong{font-weight:600}
+article a{color:var(--acc);text-underline-offset:3px}
+article code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;background:var(--surf2);padding:1px 6px;border-radius:4px}
+article blockquote{margin:0 0 16px;padding:8px 16px;border-left:2px solid var(--line);color:var(--t2)}
+.tw{overflow-x:auto;margin:0 0 20px;border:1px solid var(--line);border-radius:12px;background:var(--surf)}
+table{border-collapse:collapse;font-size:.88em;line-height:1.6;min-width:100%}
+th,td{padding:8px 12px;min-width:5em;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--t2);background:var(--surf2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+details.ans{margin:8px 0 24px}
+details.ans summary{list-style:none;display:flex;align-items:center;justify-content:center;height:48px;border:1px dashed var(--acc);border-radius:12px;color:var(--acc);font-size:15px;cursor:pointer}
+details.ans summary::-webkit-details-marker{display:none}
+details.ans[open] summary{margin-bottom:16px;border-style:solid;background:var(--acc-soft)}
+.hit{background:var(--acc-soft);box-shadow:0 0 0 4px var(--acc-soft);border-radius:4px;transition:background-color 1.2s var(--ease),box-shadow 1.2s var(--ease)}
+
+/* sheets */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .2s var(--ease);z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:82vh;z-index:21;background:var(--surf);border-radius:16px 16px 0 0;display:flex;flex-direction:column;transform:translateY(102%);transition:transform .24s var(--ease);padding-bottom:env(safe-area-inset-bottom);max-width:760px;margin:0 auto}
+.sheet.on{transform:none}
+.sh{display:flex;align-items:center;gap:8px;padding:12px 8px 8px 20px;border-bottom:1px solid var(--line)}
+.sh h2{flex:1;margin:0;font-size:16px;font-weight:500}
+.sb{overflow-y:auto;padding:8px 0 16px;-webkit-overflow-scrolling:touch}
+.toc a{display:flex;align-items:center;min-height:40px;padding:6px 20px;color:var(--t1);text-decoration:none;font-size:15px;line-height:1.4}
+.toc a.d3{padding-left:36px;color:var(--t2);font-size:14px;min-height:36px}
+.toc a.cur{color:var(--acc);background:var(--acc-soft)}
+.search{padding:12px 16px 8px}
+.search input{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--t1);font:inherit;font-size:16px;padding:0 14px;outline:none}
+.search input:focus{border-color:var(--acc)}
+.res{display:block;width:100%;text-align:left;padding:10px 20px;border-bottom:1px solid var(--line)}
+.res .m{font-size:12px;color:var(--t3);margin-bottom:2px}
+.res .x{font-size:15px;line-height:1.55;color:var(--t1);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.res mark{background:none;color:var(--acc);font-weight:600}
+.empty{padding:24px 20px;color:var(--t3);font-size:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;font-size:15px}
+.seg{display:flex;background:var(--surf2);border-radius:10px;padding:2px}
+.seg button{height:36px;min-width:52px;padding:0 12px;border-radius:8px;font-size:14px;color:var(--t2)}
+.seg button[aria-pressed=true]{background:var(--surf);color:var(--t1);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.note{padding:4px 20px 12px;color:var(--t3);font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+ <div class="bar">
+  <h1 id="title">日檢參考書</h1>
+  <button class="ib" id="bSearch" aria-label="搜尋"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  <button class="ib" id="bToc" aria-label="目錄"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <button class="ib" id="bSet" aria-label="設定"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+ </div>
+ <nav class="lv" id="lv"></nav>
+ <div class="prog"><i id="prog"></i></div>
+</header>
+
+<main>
+ <section class="cover" id="cover"></section>
+ <article id="art"></article>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sToc" aria-label="目錄">
+ <div class="sh"><h2>目錄</h2><button class="ib x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="sb toc" id="toc"></div>
+</section>
+<section class="sheet" id="sSearch" aria-label="搜尋">
+ <div class="sh"><h2>搜尋五冊</h2><button class="ib x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="search"><input id="q" type="search" placeholder="單字、文法或中文" autocomplete="off"></div>
+ <div class="sb" id="results"><div class="empty">輸入至少一個字，會同時搜尋 N5 到 N1 五冊</div></div>
+</section>
+<section class="sheet" id="sSet" aria-label="設定">
+ <div class="sh"><h2>閱讀設定</h2><button class="ib x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="sb">
+  <div class="row">字級<div class="seg" id="fsz"><button data-v="15">小</button><button data-v="17">中</button><button data-v="19">大</button><button data-v="21">特大</button></div></div>
+  <div class="row">外觀<div class="seg" id="thm"><button data-v="auto">自動</button><button data-v="light">淺色</button><button data-v="dark">深色</button></div></div>
+  <p class="note">每冊會記住你讀到的位置，下次打開會自動回到那裡。內容可離線閱讀。</p>
+ </div>
+</section>
+
+<script>
+(()=>{
+const LV=['N5','N4','N3','N2','N1'];
+const $=id=>document.getElementById(id);
+const K='jlpt-ref-';
+const get=(k,d)=>{try{const v=localStorage.getItem(K+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let BOOKS=null, cur=get('level','N5'), INDEX=[], tagged={};
+const BLOCK='p,li,tr,h2,h3,h4,blockquote';
+
+/* settings */
+function applySettings(){
+ const fs=get('fs',17), th=get('theme','auto');
+ document.documentElement.style.setProperty('--fs',fs+'px');
+ const dark=th==='dark'||(th==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ document.querySelector('meta[name=theme-color]:not([media])')?.remove();
+ [...$('fsz').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===fs));
+ [...$('thm').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===th));
+}
+$('fsz').onclick=e=>{const v=e.target.dataset?.v;if(!v)return;const a=anchor();put('fs',+v);applySettings();restore(a)};
+$('thm').onclick=e=>{const v=e.target.dataset?.v;if(!v)return;put('theme',v);applySettings()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applySettings);
+
+/* tag each block with an index so search results can jump to it */
+function tagged_html(lv){
+ if(tagged[lv])return tagged[lv];
+ const t=document.createElement('template');t.innerHTML=BOOKS[lv].html;
+ let sec='',i=0;
+ t.content.querySelectorAll(BLOCK).forEach(el=>{
+  el.dataset.i=i++;
+  if(/^H[23]$/.test(el.tagName))sec=el.textContent;
+  if(el.tagName==='TR'&&el.parentElement.tagName==='THEAD')return;
+  const txt=el.tagName==='LI'?[...el.childNodes].filter(n=>!(n.nodeType===1&&/^(UL|OL)$/.test(n.tagName))).map(n=>n.textContent).join(''):el.textContent;
+  INDEX.push({lv,i:el.dataset.i,sec,txt:txt.replace(/\s+/g,' ').trim()});
+ });
+ return tagged[lv]=t.innerHTML;
+}
+
+/* render */
+function render(lv,{keep}={}){
+ cur=lv;put('level',lv);
+ const b=BOOKS[lv];
+ $('title').textContent=b.title;
+ [...$('lv').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.lv===lv));
+ const pos=get('pos-'+lv,null);
+ $('cover').innerHTML=`<div class="lvbig">${lv}</div><h2>${esc(b.title)}</h2><p>${b.toc.filter(t=>t.depth===2).length} 章・${b.toc.filter(t=>t.depth===3).length} 節</p>`+
+  (pos&&pos.id?`<button class="resume" id="resume"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>繼續讀：${esc(pos.label||'上次的位置')}</button>`:'');
+ $('art').innerHTML=tagged_html(lv);
+ $('toc').innerHTML=b.toc.map(t=>`<a href="#${t.id}" class="d${t.depth}" data-id="${t.id}">${esc(t.text)}</a>`).join('');
+ if($('resume'))$('resume').onclick=()=>restore(pos);
+ if(!keep)scrollTo(0,0);
+ onScroll();
+}
+
+/* reading position: nearest heading + offset, survives font-size changes */
+function heads(){return [...$('art').querySelectorAll('h2,h3')]}
+function anchor(){
+ const hs=heads();let best=null;
+ for(const h of hs){if(h.getBoundingClientRect().top<=130)best=h;else break}
+ if(!best)return {id:null,off:scrollY};
+ return {id:best.id,off:130-best.getBoundingClientRect().top,label:best.textContent};
+}
+function restore(a){
+ if(!a)return;
+ if(!a.id){scrollTo(0,a.off||0);return}
+ const h=$(a.id);if(!h)return;
+ scrollTo(0,h.getBoundingClientRect().top+scrollY-130+(a.off||0));
+}
+let st=0;
+function onScroll(){
+ const max=document.documentElement.scrollHeight-innerHeight;
+ $('prog').style.width=(max>0?Math.min(100,scrollY/max*100):0)+'%';
+ clearTimeout(st);
+ st=setTimeout(()=>{const a=anchor();if(a.id)put('pos-'+cur,a)},250);
+}
+addEventListener('scroll',onScroll,{passive:true});
+
+/* sheets with Android back-button support */
+let open=null;
+function show(id){
+ if(open)hide(true);
+ open=$(id);open.classList.add('on');$('scrim').classList.add('on');
+ history.pushState({sheet:id},'');
+}
+function hide(silent){
+ if(!open)return;
+ open.classList.remove('on');$('scrim').classList.remove('on');open=null;
+ if(!silent&&history.state&&history.state.sheet)history.back();
+}
+addEventListener('popstate',()=>{if(open){open.classList.remove('on');$('scrim').classList.remove('on');open=null}});
+$('scrim').onclick=()=>hide();
+document.querySelectorAll('.sheet .x').forEach(b=>b.onclick=()=>hide());
+
+$('bToc').onclick=()=>{
+ show('sToc');
+ const a=anchor();
+ $('toc').querySelectorAll('a').forEach(x=>x.classList.toggle('cur',x.dataset.id===a.id));
+ const c=$('toc').querySelector('.cur');if(c)c.scrollIntoView({block:'center'});
+};
+$('toc').onclick=e=>{
+ const a=e.target.closest('a');if(!a)return;e.preventDefault();
+ hide();setTimeout(()=>restore({id:a.dataset.id,off:0}),60);
+};
+$('bSet').onclick=()=>show('sSet');
+$('bSearch').onclick=()=>{show('sSearch');setTimeout(()=>$('q').focus(),250)};
+
+/* search across all five books */
+let qt=0;
+$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(search,150)};
+function search(){
+ const q=$('q').value.trim();
+ if(!q){$('results').innerHTML='<div class="empty">輸入至少一個字，會同時搜尋 N5 到 N1 五冊</div>';return}
+ const ql=q.toLowerCase(), out=[];
+ for(const r of INDEX){if(r.txt.toLowerCase().includes(ql)){out.push(r);if(out.length>=200)break}}
+ if(!out.length){$('results').innerHTML='<div class="empty">找不到「'+esc(q)+'」</div>';return}
+ $('results').innerHTML=out.map((r,k)=>{
+  const p=r.txt.toLowerCase().indexOf(ql), s=Math.max(0,p-24);
+  const snip=(s?'…':'')+esc(r.txt.slice(s,p))+'<mark>'+esc(r.txt.slice(p,p+q.length))+'</mark>'+esc(r.txt.slice(p+q.length,p+q.length+80));
+  return `<button class="res" data-k="${k}"><div class="m">${r.lv}・${esc(r.sec)}</div><div class="x">${snip}</div></button>`;
+ }).join('')+(out.length>=200?'<div class="empty">只顯示前 200 筆，請輸入更精確的字</div>':'');
+ $('results').onclick=e=>{
+  const b=e.target.closest('.res');if(!b)return;
+  const r=out[+b.dataset.k];
+  hide();
+  setTimeout(()=>{
+   if(r.lv!==cur)render(r.lv,{keep:true});
+   const el=$('art').querySelector(`[data-i="${r.i}"]`);if(!el)return;
+   const d=el.closest('details');if(d)d.open=true;
+   scrollTo(0,el.getBoundingClientRect().top+scrollY-140);
+   el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),1600);
+  },60);
+ };
+}
+
+/* boot */
+applySettings();
+$('lv').innerHTML=LV.map(l=>`<button data-lv="${l}">${l}</button>`).join('');
+$('lv').onclick=e=>{const l=e.target.dataset?.lv;if(l&&l!==cur){const a=anchor();if(a.id)put('pos-'+cur,a);render(l)}};
+fetch('books.json').then(r=>r.json()).then(b=>{
+ BOOKS=b;
+ LV.forEach(tagged_html);
+ render(LV.includes(cur)?cur:'N5');
+ const pos=get('pos-'+cur,null);
+ if(pos&&pos.id)requestAnimationFrame(()=>restore(pos));
+}).catch(()=>{$('art').innerHTML='<p>內容載入失敗，請重新開啟。</p>'});
+
+if('serviceWorker' in navigator&&!window.Capacitor&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+})();
+</script>
+</body>
+</html>

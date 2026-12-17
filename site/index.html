@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f6f3">
+<title>日檢幫手 App 下載</title>
+<link rel="icon" href="reference/icon-192.png">
+<style>
+:root{--bg:#f7f6f3;--surf:#fff;--line:rgba(28,26,22,.09);--t1:#1c1a16;--t2:#55514a;--t3:#8a857c;--acc:#b23a2a;
+ font-family:"Noto Sans TC","PingFang TC","Hiragino Sans","Microsoft JhengHei",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#18181a;--surf:#202022;--line:rgba(240,238,232,.09);--t1:#ecebe7;--t2:#b3b0a8;--t3:#85827b;--acc:#e0705f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t1);line-height:1.7}
+main{max-width:720px;margin:0 auto;padding:48px 20px 64px}
+h1{font-size:28px;font-weight:500;margin:0 0 8px}
+.lead{color:var(--t2);margin:0 0 32px}
+.app{display:grid;grid-template-columns:72px 1fr;gap:16px 20px;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:16px}
+.app img{width:72px;height:72px;border-radius:16px}
+.app h2{font-size:19px;font-weight:500;margin:0}
+.app p{margin:4px 0 0;color:var(--t2);font-size:15px}
+.acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:10px;text-decoration:none;font-size:15px;color:var(--t1);border:1px solid var(--line);transition:background-color .15s}
+.btn.pri{background:var(--t1);color:var(--bg);border-color:transparent}
+.btn:hover{background:rgba(127,127,127,.08)}.btn.pri:hover{opacity:.9}
+.meta{grid-column:1/-1;font-size:13px;color:var(--t3);font-variant-numeric:tabular-nums}
+h3{font-size:16px;font-weight:500;margin:40px 0 8px}
+ol{margin:0;padding-left:1.3em;color:var(--t2);font-size:15px}
+li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+ <h1>日檢幫手</h1>
+ <p class="lead">N5 到 N1 的參考書與單字文法背誦，Android 可直接安裝 APK，iPhone 用網頁版加到主畫面。兩個 App 都能離線使用。</p>
+
+ <section class="app">
+  <img src="reference/icon-192.png" alt="">
+  <div><h2>日檢參考書</h2><p>N5～N1 五冊完全攻略，可跨冊搜尋、記住讀到哪裡，模擬題解答點開才顯示</p></div>
+  <div class="acts"><a class="btn pri" href="download/jlpt-reference.apk" download>下載 Android APK</a><a class="btn" href="reference/">開啟網頁版</a></div>
+  <div class="meta" id="m-reference"></div>
+ </section>
+
+ <section class="app">
+  <img src="vocab/icon-192.png" alt="">
+  <div><h2>日檢單字文法背誦</h2><p>1,498 個單字與 279 條文法的記憶卡、學習儀表板與計畫；Android 版每天 08:47 與 20:47 跳通知提醒</p></div>
+  <div class="acts"><a class="btn pri" href="download/jlpt-vocab.apk" download>下載 Android APK</a><a class="btn" href="vocab/">開啟網頁版</a></div>
+  <div class="meta" id="m-vocab"></div>
+ </section>
+
+ <h3>Android 安裝方式</h3>
+ <ol>
+  <li>用手機的 Chrome 打開這一頁，點「下載 Android APK」</li>
+  <li>下載完點通知打開檔案，第一次會要求允許 Chrome「安裝不明應用程式」，允許後回上一頁按安裝</li>
+  <li>背誦 App 第一次打開會問能不能發通知，請選允許；在「學習計畫」頁可改提醒時間，按「允許準時提醒」可讓通知準點跳出</li>
+  <li>之後有新版本，重新下載安裝即可覆蓋，學習進度會保留</li>
+ </ol>
+
+ <h3>iPhone 使用方式</h3>
+ <ol>
+  <li>用 Safari 點「開啟網頁版」</li>
+  <li>點下方分享按鈕，選「加入主畫面」，之後從主畫面圖示打開就像 App 一樣</li>
+  <li>網頁版不能定時通知，提醒功能只有 Android App 有</li>
+ </ol>
+</main>
+<script>
+fetch('download/version.json').then(r=>r.json()).then(v=>{
+ for(const k of ['reference','vocab'])if(v[k])document.getElementById('m-'+k).textContent=`版本 ${v[k].version}・${v[k].size}・更新於 ${v.built}`;
+}).catch(()=>{});
+</script>
+</body>
+</html>
