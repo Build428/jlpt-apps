@@ -36,18 +36,20 @@ jobs:
         working-directory: ${{ matrix.app }}
         run: npm ci && npx cap sync android
       - name: Restore signing key
+        # SIGNING_KEY secret format: <keystore password>:<base64 of the .jks file>
         env:
-          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          if [ -n "$SIGNING_KEY" ]; then
+            echo "::add-mask::${SIGNING_KEY%%:*}"
+            echo "${SIGNING_KEY#*:}" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/release.jks"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=${SIGNING_KEY%%:*}" >> "$GITHUB_ENV"
           fi
       - name: Build APK
         working-directory: ${{ matrix.app }}/android
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_ALIAS: jlpt
           VERSION_CODE: ${{ github.run_number }}
         run: |
           chmod +x gradlew
