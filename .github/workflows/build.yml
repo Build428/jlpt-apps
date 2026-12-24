@@ -3,6 +3,7 @@ name: Build apps and publish site
 on:
   push:
     branches: [main]
+    paths-ignore: ['feed/**']
   workflow_dispatch:
 
 permissions:
@@ -17,9 +18,6 @@ concurrency:
 jobs:
   android:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        app: [reference, vocab]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,11 +27,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Build reference book content
-        if: matrix.app == 'reference'
-        run: npm ci && node scripts/build-reference.mjs
+      - name: Assemble combined app
+        run: npm ci && bash scripts/assemble-app.sh
       - name: Install and sync Capacitor
-        working-directory: ${{ matrix.app }}
+        working-directory: app
         run: npm ci && npx cap sync android
       - name: Restore signing key
         # SIGNING_KEY secret format: <keystore password>:<base64 of the .jks file>
@@ -47,7 +44,7 @@ jobs:
             echo "KEYSTORE_PASSWORD=${SIGNING_KEY%%:*}" >> "$GITHUB_ENV"
           fi
       - name: Build APK
-        working-directory: ${{ matrix.app }}/android
+        working-directory: app/android
         env:
           KEY_ALIAS: jlpt
           VERSION_CODE: ${{ github.run_number }}
@@ -55,15 +52,15 @@ jobs:
           chmod +x gradlew
           if [ -n "$KEYSTORE_FILE" ]; then
             ./gradlew --no-daemon assembleRelease
-            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/jlpt-${{ matrix.app }}.apk"
+            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/jlpt-app.apk"
           else
             ./gradlew --no-daemon assembleDebug
-            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/jlpt-${{ matrix.app }}.apk"
+            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/jlpt-app.apk"
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: apk-${{ matrix.app }}
-          path: jlpt-${{ matrix.app }}.apk
+          name: apk
+          path: jlpt-app.apk
 
   pages:
     needs: android
@@ -76,24 +73,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Build reference book content
-        run: npm ci && node scripts/build-reference.mjs
+      - name: Assemble combined app
+        run: npm ci && bash scripts/assemble-app.sh
       - uses: actions/download-artifact@v4
         with:
-          pattern: apk-*
-          merge-multiple: true
+          name: apk
           path: apks
       - name: Assemble site
         run: |
           mkdir -p _site/download
           cp -r site/. _site/
+          cp -r app/www _site/app
           cp -r reference/www _site/reference
           cp -r vocab/www _site/vocab
-          cp apks/*.apk _site/download/
+          cp apks/jlpt-app.apk _site/download/
           size() { du -k "$1" | awk '{printf "%.1f MB", $1/1024}'; }
-          printf '{"built":"%s","reference":{"version":"1.0.%s","size":"%s"},"vocab":{"version":"1.0.%s","size":"%s"}}' \
-            "$(TZ=Asia/Taipei date '+%Y/%m/%d %H:%M')" "$GITHUB_RUN_NUMBER" "$(size _site/download/jlpt-reference.apk)" \
-            "$GITHUB_RUN_NUMBER" "$(size _site/download/jlpt-vocab.apk)" > _site/download/version.json
+          printf '{"built":"%s","app":{"version":"1.0.%s","size":"%s"}}' \
+            "$(TZ=Asia/Taipei date '+%Y/%m/%d %H:%M')" "$GITHUB_RUN_NUMBER" "$(size _site/download/jlpt-app.apk)" > _site/download/version.json
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

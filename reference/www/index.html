@@ -282,7 +282,7 @@ fetch('books.json').then(r=>r.json()).then(b=>{
  if(pos&&pos.id)requestAnimationFrame(()=>restore(pos));
 }).catch(()=>{$('art').innerHTML='<p>內容載入失敗，請重新開啟。</p>'});
 
-if('serviceWorker' in navigator&&!window.Capacitor&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator&&!window.Capacitor&&window.top===window&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 })();
 </script>
 </body>

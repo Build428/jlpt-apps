@@ -439,8 +439,10 @@ async function speak(t){if(!tts)return;try{await tts.speak(t,{language:'ja'})}ca
 addEventListener('claude:export',e=>{if(!DATA)return;e.detail.setRows('#wordlist',wordRows().map(x=>({'單字':x[0],'讀音':x[1],'中文':x[2],'狀態':({new:'未學',l:'學習中',m:'已熟記'})[fState(st(wl,'w',wid(x)))]})))});
 
 /* ---------- app shell: speech + daily reminders (Android app) ---------- */
-const CAP=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform();
-const PL=(window.Capacitor&&window.Capacitor.Plugins)||{};
+// Inside the combined app this page runs in an iframe; the native bridge lives on the parent window.
+const CW=window.Capacitor||(window.parent!==window&&window.parent.Capacitor)||null;
+const CAP=!!(CW&&CW.isNativePlatform&&CW.isNativePlatform());
+const PL=(CW&&CW.Plugins)||{};
 function localTts(){
  if(PL.TextToSpeech)return{speak:t=>PL.TextToSpeech.speak({text:t,lang:'ja-JP',rate:0.9})};
  if('speechSynthesis' in window)return{speak:t=>{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=0.9;speechSynthesis.cancel();speechSynthesis.speak(u)}};
@@ -496,7 +498,7 @@ if(LN){
  LN.addListener('localNotificationActionPerformed',e=>{if(e.notification&&e.notification.extra&&e.notification.extra.go)location.hash=e.notification.extra.go});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&DATA){route();queueReminders()}});
 }
-if('serviceWorker' in navigator&&!CAP&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator&&!CAP&&window.top===window&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 
 /* ---------- boot ---------- */
 function loadLocal(){

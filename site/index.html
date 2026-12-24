@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f7f6f3">
 <title>日檢幫手 App 下載</title>
-<link rel="icon" href="reference/icon-192.png">
+<link rel="icon" href="app/icon-192.png">
 <style>
 :root{--bg:#f7f6f3;--surf:#fff;--line:rgba(28,26,22,.09);--t1:#1c1a16;--t2:#55514a;--t3:#8a857c;--acc:#b23a2a;
  font-family:"Noto Sans TC","PingFang TC","Hiragino Sans","Microsoft JhengHei",system-ui,sans-serif}
@@ -32,27 +32,21 @@ li{margin:4px 0}
 <body>
 <main>
  <h1>日檢幫手</h1>
- <p class="lead">N5 到 N1 的參考書與單字文法背誦，Android 可直接安裝 APK，iPhone 用網頁版加到主畫面。兩個 App 都能離線使用。</p>
+ <p class="lead">N5 到 N1 參考書、單字文法背誦和 Claude 的每日任務訊息，整合在同一個 App。Android 直接安裝 APK，iPhone 用網頁版加到主畫面，內容可離線使用。</p>
 
  <section class="app">
-  <img src="reference/icon-192.png" alt="">
-  <div><h2>日檢參考書</h2><p>N5～N1 五冊完全攻略，可跨冊搜尋、記住讀到哪裡，模擬題解答點開才顯示</p></div>
-  <div class="acts"><a class="btn pri" href="download/jlpt-reference.apk" download>下載 Android APK</a><a class="btn" href="reference/">開啟網頁版</a></div>
-  <div class="meta" id="m-reference"></div>
- </section>
-
- <section class="app">
-  <img src="vocab/icon-192.png" alt="">
-  <div><h2>日檢單字文法背誦</h2><p>1,498 個單字與 279 條文法的記憶卡、學習儀表板與計畫；Android 版每天 08:47 與 20:47 跳通知提醒</p></div>
-  <div class="acts"><a class="btn pri" href="download/jlpt-vocab.apk" download>下載 Android APK</a><a class="btn" href="vocab/">開啟網頁版</a></div>
-  <div class="meta" id="m-vocab"></div>
+  <img src="app/icon-192.png" alt="">
+  <div><h2>日檢幫手</h2><p>參考書五冊可跨冊搜尋、記住讀到哪；1,498 個單字與 279 條文法的記憶卡與儀表板；「訊息」頁會收到 Claude 每天 08:47 與 20:47 的任務提醒並跳通知</p></div>
+  <div class="acts"><a class="btn pri" href="download/jlpt-app.apk" download>下載 Android APK</a><a class="btn" href="app/">開啟網頁版</a></div>
+  <div class="meta" id="m-app"></div>
  </section>
 
  <h3>Android 安裝方式</h3>
  <ol>
   <li>用手機的 Chrome 打開這一頁，點「下載 Android APK」</li>
   <li>下載完點通知打開檔案，第一次會要求允許 Chrome「安裝不明應用程式」，允許後回上一頁按安裝</li>
-  <li>背誦 App 第一次打開會問能不能發通知，請選允許；在「學習計畫」頁可改提醒時間，按「允許準時提醒」可讓通知準點跳出</li>
+  <li>第一次打開會問能不能發通知，請選允許；在「背誦」分頁的「學習計畫」可改提醒時間，按「允許準時提醒」可讓通知準點跳出</li>
+  <li>如果之前裝過「日檢背誦」，這個 App 會直接取代它，背誦進度會保留；舊的「日檢參考書」App 可以解除安裝</li>
   <li>之後有新版本，重新下載安裝即可覆蓋，學習進度會保留</li>
  </ol>
 
@@ -60,12 +54,12 @@ li{margin:4px 0}
  <ol>
   <li>用 Safari 點「開啟網頁版」</li>
   <li>點下方分享按鈕，選「加入主畫面」，之後從主畫面圖示打開就像 App 一樣</li>
-  <li>網頁版不能定時通知，提醒功能只有 Android App 有</li>
+  <li>網頁版不會跳通知，打開時可在「訊息」分頁看 Claude 傳來的任務</li>
  </ol>
 </main>
 <script>
 fetch('download/version.json').then(r=>r.json()).then(v=>{
- for(const k of ['reference','vocab'])if(v[k])document.getElementById('m-'+k).textContent=`版本 ${v[k].version}・${v[k].size}・更新於 ${v.built}`;
+ for(const k of ['app'])if(v[k])document.getElementById('m-'+k).textContent=`版本 ${v[k].version}・${v[k].size}・更新於 ${v.built}`;
 }).catch(()=>{});
 </script>
 </body>

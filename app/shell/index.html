@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f6f3">
+<title>日檢幫手</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f7f6f3;--surf:#fff;--surf2:#efede8;--line:rgba(28,26,22,.09);--t1:#1c1a16;--t2:#55514a;--t3:#8a857c;--acc:#b23a2a;--acc-soft:rgba(178,58,42,.08);--tab:56px;
+ font-family:"Noto Sans TC","PingFang TC","Hiragino Sans","Noto Sans JP","Microsoft JhengHei",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#18181a;--surf:#202022;--surf2:#2a2a2c;--line:rgba(240,238,232,.09);--t1:#ecebe7;--t2:#b3b0a8;--t3:#85827b;--acc:#e0705f;--acc-soft:rgba(224,112,95,.12)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--t1);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pane{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:calc(var(--tab) + env(safe-area-inset-bottom));display:none}
+.pane.on{display:block}
+iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
+nav{position:fixed;left:0;right:0;bottom:0;height:calc(var(--tab) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;background:var(--bg);border-top:1px solid var(--line);z-index:5}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--t3);position:relative;transition:color .15s}
+nav button[aria-selected=true]{color:var(--acc)}
+.dot{position:absolute;top:8px;left:calc(50% + 8px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--acc);color:#fff;font-size:11px;line-height:16px;font-variant-numeric:tabular-nums;display:none}
+.dot.on{display:block}
+/* inbox */
+#inbox{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ih{display:flex;align-items:center;gap:8px;max-width:760px;margin:0 auto;padding:16px 8px 8px 20px}
+.ih h1{flex:1;margin:0;font-size:20px;font-weight:500}
+.ib{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;color:var(--t2)}
+.ib:active{background:var(--surf2)}
+.ib.spin svg{animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.st{max-width:760px;margin:0 auto;padding:0 20px 12px;color:var(--t3);font-size:13px}
+.list{max-width:760px;margin:0 auto;padding:0 16px 24px}
+.msg{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:8px;position:relative}
+.msg.new::before{content:"";position:absolute;left:-1px;top:16px;bottom:16px;width:3px;border-radius:2px;background:var(--acc)}
+.msg .t{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--t3);font-variant-numeric:tabular-nums;margin-bottom:4px}
+.msg h2{margin:0 0 4px;font-size:16px;font-weight:500}
+.msg p{margin:0;font-size:15px;line-height:1.7;color:var(--t2);white-space:pre-wrap}
+.empty{padding:40px 24px;text-align:center;color:var(--t3);font-size:14px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="pane" id="p-ref"><iframe data-src="reference/index.html" title="參考書"></iframe></div>
+<div class="pane" id="p-voc"><iframe data-src="vocab/index.html" title="背誦"></iframe></div>
+<div class="pane" id="p-inbox"><div id="inbox" style="height:100%">
+ <div class="ih"><h1>訊息</h1><button class="ib" id="refresh" aria-label="重新整理"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+ <div class="st" id="st"></div>
+ <div class="list" id="list"></div>
+</div></div>
+
+<nav role="tablist">
+ <button role="tab" data-p="p-ref"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>參考書</button>
+ <button role="tab" data-p="p-voc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>背誦</button>
+ <button role="tab" data-p="p-inbox"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg>訊息<span class="dot" id="badge"></span></button>
+</nav>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const CAP=window.Capacitor, PL=(CAP&&CAP.Plugins)||{}, NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const API='https://api.github.com/repos/Build428/jlpt-apps/contents/feed/inbox.json?ref=main';
+const RAW='https://raw.githubusercontent.com/Build428/jlpt-apps/main/feed/inbox.json';
+const K='jlpt-shell-';
+const get=(k,d)=>{try{const v=localStorage.getItem(K+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* tabs */
+const tabs=[...document.querySelectorAll('nav button')];
+function go(id){
+ tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.p===id));
+ document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===id));
+ const f=$(id).querySelector('iframe');if(f&&!f.src)f.src=f.dataset.src;
+ put('tab',id);
+ if(id==='p-inbox')markRead();
+}
+tabs.forEach(b=>b.onclick=()=>go(b.dataset.p));
+go(get('tab','p-voc'));
+
+/* inbox */
+let MSGS=get('msgs',[]), busy=false;
+function fmt(at){const d=new Date(at);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');
+ const t=new Date();const same=d.toDateString()===t.toDateString();
+ return (same?'今天':(d.getMonth()+1)+'/'+d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
+function render(){
+ const seen=get('seen','');
+ $('list').innerHTML=MSGS.length?MSGS.map(m=>`<article class="msg${m.at>seen?' new':''}"><div class="t"><span>${esc(m.from||'Claude')}</span><span>${fmt(m.at)}</span></div>${m.title?`<h2>${esc(m.title)}</h2>`:''}<p>${esc(m.body)}</p></article>`).join('')
+  :'<div class="empty">還沒有訊息<br>Claude 傳來的每日任務和提醒會出現在這裡</div>';
+ const n=MSGS.filter(m=>m.at>seen).length;
+ $('badge').textContent=n>9?'9+':n;$('badge').classList.toggle('on',n>0&&!$('p-inbox').classList.contains('on'));
+}
+function markRead(){
+ if(!MSGS.length)return render();
+ const top=MSGS[0].at;
+ if(top>get('seen','')){put('seen',top);if(PL.BackgroundRunner)PL.BackgroundRunner.dispatchEvent({label:'io.github.build428.jlpt.inbox',event:'markSeen',details:{at:top}}).catch(()=>{})}
+ setTimeout(render,1500);render();
+}
+async function fetchFeed(){
+ let r=await fetch(API,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'}).catch(()=>null);
+ if(!r||!r.ok)r=await fetch(RAW+'?t='+Date.now(),{cache:'no-store'});
+ if(!r.ok)throw new Error(r.status);
+ return JSON.parse(await r.text());
+}
+async function check(manual){
+ if(busy)return;busy=true;$('refresh').classList.add('spin');
+ try{
+  const f=await fetchFeed();
+  const before=MSGS.length?MSGS[0].at:'';
+  MSGS=(f.messages||[]).slice().sort((a,b)=>a.at<b.at?1:-1).slice(0,100);
+  put('msgs',MSGS);put('checked',Date.now());
+  const fresh=MSGS.filter(m=>m.at>before);
+  // App is open but on another tab: show a notification for brand-new messages.
+  if(before&&fresh.length&&NATIVE&&PL.LocalNotifications&&!$('p-inbox').classList.contains('on'))
+   PL.LocalNotifications.schedule({notifications:fresh.slice(0,3).map((m,i)=>({id:500+i,title:m.title||'日檢幫手',body:m.body||'',schedule:{at:new Date(Date.now()+500)},extra:{inbox:m.id}}))}).catch(()=>{});
+  $('st').textContent='上次檢查 '+fmt(new Date().toISOString());
+ }catch(e){$('st').textContent='目前連不上網路，顯示上次收到的訊息'}
+ busy=false;$('refresh').classList.remove('spin');
+ if($('p-inbox').classList.contains('on'))markRead();else render();
+}
+$('refresh').onclick=()=>check(true);
+render();check();
+setInterval(()=>{if(document.visibilityState==='visible')check()},180000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+
+/* notification taps: go to the right tab */
+if(PL.LocalNotifications)PL.LocalNotifications.addListener('localNotificationActionPerformed',e=>{
+ const x=e.notification&&e.notification.extra||{};
+ if(x.inbox)go('p-inbox');else if(x.go){go('p-voc');}
+});
+
+if('serviceWorker' in navigator&&!NATIVE&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+})();
+</script>
+</body>
+</html>

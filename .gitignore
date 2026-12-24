@@ -2,3 +2,4 @@ node_modules/
 reference/www/books.json
 *.apk
 .DS_Store
+app/www/
